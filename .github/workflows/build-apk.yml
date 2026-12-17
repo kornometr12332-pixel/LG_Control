@@ -10,20 +10,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
+
       - uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "17"
+
       - uses: android-actions/setup-android@v3
-      - run: |
+
+      - name: Prepare project & build APK
+        run: |
+          if [ ! -f package.json ] && [ -f www/package.json ]; then
+            cp www/package.json ./package.json
+          fi
+          if [ ! -f capacitor.config.json ] && [ -f www/capacitor.config.json ]; then
+            cp www/capacitor.config.json ./capacitor.config.json
+          fi
           npm install
           npx cap add android
           npx cap copy android
           cd android
+          chmod +x gradlew
           ./gradlew assembleDebug
+
       - uses: actions/upload-artifact@v4
         with:
           name: lg-remote-apk
