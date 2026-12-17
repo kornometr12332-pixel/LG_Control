@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LG Remote</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      outline: none;
+    }
+
+    body {
+      --bg-page: #07080d;
+      --body-bg: linear-gradient(145deg, #1b1d2a, #10121a);
+      --body-border: #00e5ff;
+      --screen-bg: #05080f;
+      --screen-border: #00e5ff;
+      --screen-text: #8ff7ff;
+      --btn-bg: linear-gradient(145deg, #25283d, #161827);
+      --btn-color: #f0f4ff;
+      --label-color: #9aa0b8;
+
+      background: var(--bg-page);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px 10px 30px;
+      font-family: sans-serif;
+    }
+
+    body.theme-matte {
+      --bg-page: #09090a;
+      --body-bg: linear-gradient(145deg, #222226, #121214);
+      --body-border: #4ade80;
+      --screen-bg: #0b0e0d;
+      --screen-border: #4ade80;
+      --screen-text: #bbf7d0;
+      --btn-bg: linear-gradient(145deg, #303036, #1b1b1e);
+      --btn-color: #f4f4f5;
+      --label-color: #9ca3af;
+    }
+
+    body.theme-metal {
+      --bg-page: #13161a;
+      --body-bg: linear-gradient(145deg, #4e5661, #262a30);
+      --body-border: #93c5fd;
+      --screen-bg: #10151c;
+      --screen-border: #93c5fd;
+      --screen-text: #dbeafe;
+      --btn-bg: linear-gradient(145deg, #5c6570, #32373e);
+      --btn-color: #ffffff;
+      --label-color: #d1d5db;
+    }
+
+    body.theme-retro {
+      --bg-page: #241d16;
+      --body-bg: linear-gradient(145deg, #d6c7ab, #b09f80);
+      --body-border: #685e49;
+      --screen-bg: #273325;
+      --screen-border: #685e49;
+      --screen-text: #c8f5b0;
+      --btn-bg: linear-gradient(145deg, #4b4842, #2f2d29);
+      --btn-color: #faf5eb;
+      --label-color: #3b3226;
+    }
+
+    .remote {
+      width: 100%;
+      max-width: 340px;
+      background: var(--body-bg);
+      border: 2px solid var(--body-border);
+      border-radius: 34px;
+      padding: 18px 16px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .brand {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 5px;
+      color: var(--btn-color);
+    }
+
+    .screen {
+      background: var(--screen-bg);
+      border: 2px solid var(--screen-border);
+      border-radius: 14px;
+      padding: 12px;
+      color: var(--screen-text);
+      font-family: monospace;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .screen-top, .screen-bottom {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .screen-cmd {
+      font-size: 19px;
+      font-weight: 800;
+      min-height: 24px;
+      text-align: center;
+      padding: 4px 0;
+    }
+
+    .label {
+      text-align: center;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--label-color);
+      margin-bottom: -6px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .btn {
+      background: var(--btn-bg);
+      color: var(--btn-color);
+      border: none;
+      border-radius: 14px;
+      height: 50px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      box-shadow: 3px 4px 8px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .btn:active, .btn.is-down {
+      transform: translateY(2px);
+      box-shadow: inset 2px 3px 7px rgba(0, 0, 0, 0.85);
+    }
+
+    .btn-power {
+      background: linear-gradient(145deg, #ff3b5c, #a8102d);
+      color: #fff;
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-ok {
+      background: linear-gradient(145deg, #ff2ea6, #96115e);
+      color: #fff;
+      border-radius: 50%;
+      width: 58px;
+      height: 58px;
+      margin: 0 auto;
+    }
+
+    .rockers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .rocker {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      direction: ltr;
+    }
+
+    .func-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .func-grid .btn {
+      height: 40px;
+      font-size: 10px;
+    }
+
+    .colors {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      direction: ltr;
+    }
+
+    .cbtn {
+      height: 16px;
+      border: none;
+      border-radius: 99px;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+    }
+    .cbtn:active {
+      transform: translateY(2.5px) scale(0.96);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+      filter: brightness(0.9);
+    }
+    .c-red { background: linear-gradient(180deg, #ff5f6d, #d92638); }
+    .c-green { background: linear-gradient(180deg, #4ade80, #16a34a); }
+    .c-yellow { background: linear-gradient(180deg, #fde047, #ca8a04); }
+    .c-blue { background: linear-gradient(180deg, #60a5fa, #2563eb); }
+
+    .theme-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px 12px;
+      border-radius: 12px;
+      color: var(--label-color);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .theme-box select {
+      background: var(--btn-bg);
+      color: var(--btn-color);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="remote">
+    <div class="brand">LG</div>
+
+    <div class="screen">
+      <div class="screen-top">
+        <span>LG TV</span>
+        <span id="sleepTxt">SLEEP OFF</span>
+        <span id="pwrTxt">STANDBY</span>
+      </div>
+      <div class="screen-cmd" id="cmdTxt">READY</div>
+      <div class="screen-bottom">
+        <span id="chTxt">CH 001</span>
+        <span id="volTxt">VOL 20</span>
+        <span id="muteTxt">SOUND ON</span>
+      </div>
+    </div>
+
+    <div class="row-3">
+      <button type="button" class="btn cmd-btn" data-cmd="INPUT">INPUT</button>
+      <button type="button" class="btn cmd-btn" data-cmd="MUTE">MUTE</button>
+      <button type="button" class="btn btn-power cmd-btn" data-cmd="POWER">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 3v9" />
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="label">NAVIGATION</div>
+    <div class="dpad">
+      <div></div>
+      <button type="button" class="btn cmd-btn" data-cmd="UP">▲</button>
+      <div></div>
+      <button type="button" class="btn cmd-btn" data-cmd="LEFT">◀</button>
+      <button type="button" class="btn btn-ok cmd-btn" data-cmd="OK">OK</button>
+      <button type="button" class="btn cmd-btn" data-cmd="RIGHT">▶</button>
+      <div></div>
+      <button type="button" class="btn cmd-btn" data-cmd="DOWN">▼</button>
+      <div></div>
+    </div>
+
+    <div class="row-3">
+      <button type="button" class="btn cmd-btn" data-cmd="MENU">MENU</button>
+      <button type="button" class="btn cmd-btn" data-cmd="BACK">BACK</button>
+      <button type="button" class="btn cmd-btn" data-cmd="EXIT">EXIT</button>
+    </div>
+
+    <div class="label">VOLUME / CHANNEL</div>
+    <div class="rockers">
+      <div class="rocker">
+        <button type="button" class="btn" id="volUp">+ VOL</button>
+        <button type="button" class="btn" id="volDown">- VOL</button>
+      </div>
+      <div class="rocker">
+        <button type="button" class="btn" id="chUp">▲ CH</button>
+        <button type="button" class="btn" id="chDown">▼ CH</button>
+      </div>
+    </div>
+
+    <div class="label">KEYPAD</div>
+    <div class="numpad">
+      <button type="button" class="btn num-btn" data-num="1">1</button>
+      <button type="button" class="btn num-btn" data-num="2">2</button>
+      <button type="button" class="btn num-btn" data-num="3">3</button>
+      <button type="button" class="btn num-btn" data-num="4">4</button>
+      <button type="button" class="btn num-btn" data-num="5">5</button>
+      <button type="button" class="btn num-btn" data-num="6">6</button>
+      <button type="button" class="btn num-btn" data-num="7">7</button>
+      <button type="button" class="btn num-btn" data-num="8">8</button>
+      <button type="button" class="btn num-btn" data-num="9">9</button>
+      <button type="button" class="btn cmd-btn" data-cmd="LIST">LIST</button>
+      <button type="button" class="btn num-btn" data-num="0">0</button>
+      <button type="button" class="btn cmd-btn" data-cmd="Q.VIEW">Q.VIEW</button>
+    </div>
+
+    <div class="label">FUNCTIONS</div>
+    <div class="func-grid">
+      <button type="button" class="btn cmd-btn" data-cmd="INFO">INFO</button>
+      <button type="button" class="btn cmd-btn" data-cmd="GUIDE">GUIDE</button>
+      <button type="button" class="btn cmd-btn" data-cmd="SUB">SUB</button>
+      <button type="button" class="btn cmd-btn" data-cmd="SLEEP">SLEEP</button>
+    </div>
+
+    <div class="colors">
+      <button type="button" class="cbtn c-red cmd-btn" data-cmd="RED"></button>
+      <button type="button" class="cbtn c-green cmd-btn" data-cmd="GREEN"></button>
+      <button type="button" class="cbtn c-yellow cmd-btn" data-cmd="YELLOW"></button>
+      <button type="button" class="cbtn c-blue cmd-btn" data-cmd="BLUE"></button>
+    </div>
+
+    <div class="theme-box">
+      <span>THEME</span>
+      <select id="themeSel">
+        <option value="cyberpunk">CYBERPUNK</option>
+        <option value="matte">MATTE</option>
+        <option value="metal">METAL</option>
+        <option value="retro">RETRO</option>
+      </select>
+    </div>
+  </div>
+
+  <script>
+    try {
+      var powerOn = false;
+      var muted = false;
+      var vol = 20;
+      var ch = 1;
+      var numBuf = "";
+      var numTimer = null;
+
+      var sleepSteps = [0, 10, 20, 30, 60, 90, 120];
+      var sleepIndex = 0;
+
+      var cmdTxt = document.getElementById("cmdTxt");
+      var pwrTxt = document.getElementById("pwrTxt");
+      var sleepTxt = document.getElementById("sleepTxt");
+      var chTxt = document.getElementById("chTxt");
+      var volTxt = document.getElementById("volTxt");
+      var muteTxt = document.getElementById("muteTxt");
+      var themeSel = document.getElementById("themeSel");
+
+      function pad3(n) {
+        var s = String(n);
+        while (s.length < 3) s = "0" + s;
+        return s;
+      }
+
+      function pad2(n) {
+        var s = String(n);
+        while (s.length < 2) s = "0" + s;
+        return s;
+      }
+
+      function showStatus(msg) {
+        if (msg) cmdTxt.innerHTML = msg;
+        pwrTxt.innerHTML = powerOn ? "TV ON" : "STANDBY";
+        var st = sleepSteps[sleepIndex];
+        sleepTxt.innerHTML = st === 0 ? "SLEEP OFF" : "SLEEP " + st + "m";
+        chTxt.innerHTML = "CH " + pad3(ch);
+        volTxt.innerHTML = "VOL " + pad2(vol);
+        muteTxt.innerHTML = muted ? "MUTED" : "SOUND ON";
+      }
+
+      function setTheme(name) {
+        document.body.className = "";
+        if (name && name !== "cyberpunk") {
+          document.body.className = "theme-" + name;
+        }
+        showStatus("THEME: " + String(name).toUpperCase());
+      }
+
+      themeSel.onchange = function () {
+        setTheme(themeSel.value);
+      };
+
+      var cmdBtns = document.querySelectorAll(".cmd-btn");
+      for (var i = 0; i < cmdBtns.length; i++) {
+        (function (btn) {
+          btn.onclick = function () {
+            var c = btn.getAttribute("data-cmd");
+            if (c === "POWER") {
+              powerOn = !powerOn;
+              showStatus(powerOn ? "POWER ON" : "POWER OFF");
+            } else if (c === "MUTE") {
+              muted = !muted;
+              showStatus(muted ? "MUTE ON" : "MUTE OFF");
+            } else if (c === "SLEEP") {
+              sleepIndex = (sleepIndex + 1) % sleepSteps.length;
+              var mins = sleepSteps[sleepIndex];
+              showStatus(mins === 0 ? "SLEEP OFF" : "SLEEP: " + mins + " MIN");
+            } else {
+              showStatus(c);
+            }
+          };
+        })(cmdBtns[i]);
+      }
+
+      var numBtns = document.querySelectorAll(".num-btn");
+      for (var j = 0; j < numBtns.length; j++) {
+        (function (btn) {
+          btn.onclick = function () {
+            var d = btn.getAttribute("data-num");
+            // Reset to single digit if already 3 digits entered
+            if (numBuf.length >= 3) {
+              numBuf = d;
+            } else {
+              numBuf = numBuf + d;
+            }
+            ch = parseInt(numBuf, 10) || 1;
+            showStatus("CH " + numBuf);
+            clearTimeout(numTimer);
+            numTimer = setTimeout(function () {
+              numBuf = "";
+            }, 1500);
+          };
+        })(numBtns[j]);
+      }
+
+      function setupHold(btnId, action) {
+        var btn = document.getElementById(btnId);
+        var tDelay = null;
+        var tRepeat = null;
+
+        function stopHold() {
+          clearTimeout(tDelay);
+          clearInterval(tRepeat);
+          tDelay = null;
+          tRepeat = null;
+          btn.className = btn.className.replace(" is-down", "");
+        }
+
+        function startHold(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          stopHold();
+          if (btn.className.indexOf("is-down") === -1) {
+            btn.className += " is-down";
+          }
+          action();
+          tDelay = setTimeout(function () {
+            tRepeat = setInterval(action, 160);
+          }, 380);
+        }
+
+        btn.onpointerdown = startHold;
+        btn.onpointerup = stopHold;
+        btn.onpointerleave = stopHold;
+        btn.onpointercancel = stopHold;
+      }
+
+      setupHold("volUp", function () {
+        if (vol < 100) {
+          vol++;
+          muted = false;
+          showStatus("VOL + (" + vol + ")");
+        }
+      });
+
+      setupHold("volDown", function () {
+        if (vol > 0) {
+          vol--;
+          showStatus("VOL - (" + vol + ")");
+        }
+      });
+
+      setupHold("chUp", function () {
+        ch = ch >= 999 ? 1 : ch + 1;
+        showStatus("CH + (" + pad3(ch) + ")");
+      });
+
+      setupHold("chDown", function () {
+        ch = ch <= 1 ? 999 : ch - 1;
+        showStatus("CH - (" + pad3(ch) + ")");
+      });
+
+      showStatus("READY");
+    } catch (err) {
+      var el = document.getElementById("cmdTxt");
+      if (el) el.innerHTML = "ERR: " + err.message;
+    }
+  </script>
+</body>
+          </html>
+          
