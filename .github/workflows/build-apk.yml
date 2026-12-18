@@ -28,6 +28,17 @@ jobs:
           npm install
           npx cap add android
           npx cap copy android
+          cp native-ir/MainActivity.java android/app/src/main/java/com/shahram/lgremote/MainActivity.java
+          python3 - <<'EOF'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text(encoding="utf-8")
+          perm = '<uses-permission android:name="android.permission.TRANSMIT_IR" />'
+          feat = '<uses-feature android:name="android.hardware.consumerir" android:required="false" />'
+          if perm not in text:
+              text = text.replace("<application", perm + "\n    " + feat + "\n    <application", 1)
+              manifest.write_text(text, encoding="utf-8")
+          EOF
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
