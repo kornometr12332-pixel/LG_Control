@@ -28,6 +28,7 @@ jobs:
           npm install
           npx cap add android
           npx cap copy android
+          mkdir -p android/app/src/main/java/com/shahram/lgremote
           cp native-ir/MainActivity.java android/app/src/main/java/com/shahram/lgremote/MainActivity.java
           python3 - <<'EOF'
           from pathlib import Path
